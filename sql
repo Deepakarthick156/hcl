@@ -22,3 +22,86 @@ create table Students(student_id int primary key , student_name varchar(100) not
 create table Courses(course_id int primary key , course_name varchar(100) not null unique , duration_months int check(duration_months>0));
 create table Enrollments(enrollment_id int primary key , student_id int not null , course_id int not null , enrollment_status varchar(20) default 'Active',
 foreign key(student_id) references Students(student_id),foreign key(course_id) references Courses(course_id));
+
+------Part2-------
+
+insert into courses(course_id,course_name,duration_months,course_fee) values
+  (101,"Python Programming",6,25000.00),
+  (102,"Data Science",8,35000.00),
+  (103,"Machine Learning",10,45000.00);
+
+insert into patients(patient_id,patient_name,age,gender,city) values
+   (201, "Arun Kumar", 35, "Male", "Chennai"),
+   (202, "Priya Sharma", 29, "Female", "Coimbatore"),
+   (203, "Karthik Raj", 42, "Male", "Madurai");
+
+insert into employees(employee_id,employee_name,department,salary) values
+  (301, "Meena Krishnan", "HR", 42000.00),
+  (302, "Rahul Kumar", "IT", 58000.00),
+  (303, "Divya Raj", "Finance", 51000.00);
+
+insert into bank_accounts(account_id,customer_name,account_number,balance) values
+  (401, "Suresh Kumar", "ACC10001", 25000.00),
+  (402, "Anitha Devi", "ACC10002", 45000.00),
+  (403, "Mohan Raj", "ACC10003", 18000.00);
+
+insert into students(student_id, student_name, email, age)values
+  (501, "Arun Prakash", "arun@example.com", 20),
+  (502, "Kavya Devi", "kavya@example.com", 19),
+  (503, "Rohit Kumar", "rohit@example.com", 21);
+insert into courses(course_id, course_name, duration_months)values
+  (601, "Python Programming", 6),
+  (602, "Data Science", 8);
+insert into enrollments(enrollment_id, student_id, course_id)  values
+  (701, 501, 601),
+  (702, 502, 601),
+  (703, 503, 602);
+
+---------Part3-----------
+
+select employee_id, employee_name, department from employees where status="Active";
+
+select employee_name, department, salary from employees where department in("IT","Finance");
+
+select product_name,price from products where price between 1000 and 5000;
+
+select customer_id,customer_name from customers where customer_name like "A%";
+
+select employee_name, department, salary from employees where department in("IT","Finance") and salary between 50000 and 80000;
+
+select product_name,category,price from products where category in("Laptop","Mobile") and product_name like "%Pro%";
+
+select order_id, customer_name, total_amount from orders where order_year=2025 and total_amount between 2000 and 10000;
+
+select customer_id,customer_name,city from customers where city in("Chennai","Coimbatore") and name like "A%";
+
+select * from employees where department in("IT","Data Science","Engineering") 
+and experience between 3 and 8
+and name like "%a%";
+
+select * from products where category in ("Electronics", "Accessories", "Computer")
+and price between 2000 and 50000
+and (product_name like "Smart%" OR product_name like "Pro%");
+
+--------part4-------
+
+update patients set contact_number="9876543212" where patient_id=1003;
+
+update products set price=price+(price*8/100) where category="Laptop";
+
+update orders set delivery_charge=75.00 where total_amount between 1000.00 and 5000.00;
+
+update cutomers set membersip="Gold", discount="15.00" where total_spent>=75000.00;
+
+update books set available_copies = 5 where category in("Programming","Database");
+
+update employees set bonus=salary*0.10 where experience_years between 3 and 6;
+
+update flights set status="Delayed" where source_city in("Chennai","Coimbatore") and current_status="Scheduled";
+
+update employees set designation="Senior Software Engineer",salary=salary+(salary*12/100) where designation="Software Engineer" and experience_years>=5;
+
+update inventory set stock_quantity=stock_quantity+20 , status="In Stock" where category in("Electronics","Accessories") and stock_quantity<10;
+
+---------joins---------
+
