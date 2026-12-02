@@ -105,3 +105,35 @@ update inventory set stock_quantity=stock_quantity+20 , status="In Stock" where 
 
 ---------joins---------
 
+select e.employee_name,d.department_name from employee e inner join departments d on e.department_id = d.department_id;
+
+select c.customer_name,0.order_id from customers c left join orders o on c.customer_id=o.customer_id;
+
+select departname,count(*) from employees group by department;
+
+select departname,count(*) from employees group by department having count(*)>2;
+
+select product_name,sum(amount) from sales group by product_name;
+
+select department from employees group by department having avg(salary)>60000;
+
+select e.employee_name,d.department_name from employees e 
+right join departments d
+on e.department_id=d.department_id;
+
+select c.customer_name,count(o.order_id),sum(o.amount) from customer c 
+left join orders o 
+on c.customer_id = o.customer_id
+group by c.customer_id,c.customer_name;
+
+select d.department_name,sum(s.amount) 
+from departments d inner join employees e
+on d.department_id=e.department_id
+inner join sales s
+on e.employee_name = s.employee_id
+group by d.department_name,d.department_name
+having sum(s.amount)>50000;
+
+select c.customer_name,o.order_id from 
+customers c cross join orders o
+on c.customer_id = o.customer_id;
