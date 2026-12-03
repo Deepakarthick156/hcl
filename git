@@ -1,0 +1,147 @@
+Question 1 – Starting Version Control for a Billing Project
+git init -b main
+git status
+git status lists billing.c, utils.c and README.md under "Untracked files".
+Question 2 – Configuring Identity and Making the First Commit
+git config --global user.name "Arjun Kumar"
+git config --global user.email "arjun@example.com"
+git add index.html style.css
+git commit -m "Add initial landing page"
+--global applies the identity to every repository on this computer.
+Question 3 – Committing Only the Finished Work
+git add attendance.py report.py
+git commit -m "Add attendance report"
+git status
+The status shows notes.txt as "Changes not staged for commit" (modified, unstaged).
+Question 4 – Joining a Team by Cloning the Repository
+git clone https://github.com/techsoft/inventory-system.git inventory
+cd inventory
+git log --oneline
+Question 5 – Publishing a Local Project to GitHub
+git remote add origin git@github.com:karthik/library-app.git
+git push -u origin main
+git remote -v
+-u sets origin/main as the upstream, so later git push and git pull need no arguments. git remote -v shows origin for (fetch) and (push).
+Question 6 – Push Rejected: Syncing with Teammates
+git fetch origin
+git log main..origin/main --oneline
+git merge origin/main
+git push origin main
+git fetch downloads without merging. git log main..origin/main shows commits on the remote that are not in local main. The merge combines both lines of work, and the push then succeeds.
+Question 7 – Keeping Passwords and Build Files Out of Git
+.gitignore
+config.env
+build/
+*.log
+!audit.log
+*.log ignores debug.log and error.log; the !audit.log rule makes an exception so that audit.log is still tracked.
+git status
+git add main.c utils.c audit.log .gitignore
+git commit -m "Add source files and gitignore"
+The status shows only main.c, utils.c, audit.log and .gitignore as untracked.
+Question 8 – A Password Was Already Committed
+git rm --cached config.env
+git commit -m "Stop tracking config.env"
+git push origin main
+--cached removes the file from the index only, so the local copy stays on disk.
+Why .gitignore did not help: .gitignore only affects untracked files. Since config.env was already committed, Git keeps tracking it until it is removed from the index.
+Password: Rahul should treat the password as compromised and change (rotate) it immediately, because it still exists in the earlier commits in the history.
+Question 9 – Moving from HTTPS to SSH
+ssh-keygen -t ed25519 -C "rahul@example.com"
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/id_ed25519
+cat ~/.ssh/id_ed25519.pub
+ssh -T git@github.com
+git remote set-url origin git@github.com:rahul/payroll.git
+git remote -v
+The public key printed by cat is pasted into GitHub under Settings → SSH and GPG keys (before running ssh -T). A successful test shows a message such as "Hi rahul! You've successfully authenticated".
+Question 10 – Fixing the Last Commit Before Pushing
+git add login.css
+git commit --amend -m "Add login page"
+git log --oneline
+The history shows one commit (with a new hash) above 9f8e7d6.
+Why not on pushed commits: --amend replaces the old commit with a new one that has a different hash, so it rewrites history. If teammates already have the original commit, their history and yours diverge, and fixing it would need a force push that causes confusion and conflicts for them.
+Part 2 – Branching and Merging
+Question 11 – Building a Feature Without Touching main
+git switch -c feature/search
+git branch --show-current
+git branch
+(git checkout -b feature/search also works.) The list shows main and * feature/search.
+Question 12 – Renaming and Cleaning Up Branches
+git branch -m featur/login feature/login
+git branch -d feature/signup
+git push origin --delete feature/signup
+-d (lowercase) refuses to delete the branch if it is not fully merged.
+Question 13 – Merging a Finished Feature in a Straight Line
+git switch main
+git merge --ff-only feature/search
+git log --oneline --graph
+--ff-only aborts if a fast-forward is not possible. The graph shows one straight line: C1, C2, C3, C4.
+Question 14 – Merging Parallel Work with a Merge Commit
+git switch main
+git merge --no-ff feature/reports -m "Merge feature/reports into main"
+git log --oneline --graph
+--no-ff always creates a merge commit, which has two parents (C3 and C5).
+Question 15 – Resolving a Merge Conflict in the Website Title
+Start the merge and list conflicted files:
+git merge feature/footer
+git diff --name-only --diff-filter=U
+(git status also lists "both modified" files.)
+Final content of index.html (all markers removed):
+<title>TechSoft Student Portal</title>
+Mark as resolved and complete the merge:
+git add index.html
+git commit -m "Merge feature/footer into main"
+(git merge --continue can be used instead of git commit.)
+Question 16 – Cancelling a Risky Merge
+git diff --name-only --diff-filter=U
+git merge --abort
+git status
+The first command lists cart.c, payment.c and orders.c. After --abort, main is back at its earlier commit and the status reports "nothing to commit, working tree clean".
+Question 17 – Rebasing a Feature onto the Latest main
+git switch feature/profile
+git rebase main
+git log --oneline
+git switch main
+git merge --ff-only feature/profile
+After the rebase, P1 and P2 are replayed on top of C4 (as new commits, often written P1' and P2'). The final history on main is C1, C2, C3, C4, P1', P2'.
+Question 18 – Conflict in the Middle of a Rebase
+Final content of the conflicting line in pricing.c:
+#define DISCOUNT_RATE 15
+Mark as resolved and continue:
+git add pricing.c
+git rebase --continue
+To cancel the whole rebase instead:
+git rebase --abort
+Question 19 – Merge or Rebase on a Shared Branch?
+Decision: merge.
+Justification: feature/api is already pushed and three developers are committing to it, so rebasing would rewrite commits that Arun and Kavya already have. This would force a force-push and leave their local histories diverged from the remote, causing duplicate commits and conflicts. A merge only adds a new commit on top of the existing history, so nothing that teammates already have is changed.
+git fetch origin
+git pull origin feature/api
+git merge origin/main
+git push origin feature/api
+First bring in teammates' latest work on feature/api, then merge the latest main into it (resolving any conflicts if they appear), and finally push normally with no force.
+Question 20 – Release Week: Feature Branch to Production
+1. Create the branch and commit:
+git switch -c feature/invoice
+git add invoice.c
+git commit -m "Add invoice generation"
+2. Fetch and merge origin/main into the feature branch:
+git fetch origin
+git merge origin/main
+Git reports a conflict in invoice.c.
+3. Resolve the conflict (keep both changes): open invoice.c, edit it so it contains both sets of changes, and delete the <<<<<<<, ======= and >>>>>>> marker lines. Then:
+git add invoice.c
+git commit -m "Merge origin/main into feature/invoice"
+(git merge --continue also works.)
+4. Push the feature branch:
+git push -u origin feature/invoice
+5. Merge into main with a merge commit and push:
+git switch main
+git pull origin main
+git merge --no-ff feature/invoice -m "Merge feature/invoice into main"
+git push origin main
+6. Delete the branch locally and on origin:
+git branch -d feature/invoice
+git push origin --delete feature/invoice
+Result: main on origin contains the invoice feature with a merge commit, the conflict is resolved, and feature/invoice no longer exists locally or remotely.
